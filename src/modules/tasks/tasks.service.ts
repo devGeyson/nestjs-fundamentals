@@ -5,7 +5,7 @@ import { PrismaService } from '../../prisma.service.js'
 export class TasksService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAllProject(projectId: string) {
+  async findAllByProject(projectId: string) {
     return this.prisma.task.findMany({
       where: {
         projectId,
@@ -15,10 +15,10 @@ export class TasksService {
 
   async findById(projectId: string, taskId: string) {
     return this.prisma.task.findFirst({
-      where:{
+      where: {
         projectId,
-        id: taskId
-      }
+        id: taskId,
+      },
     })
   }
 
@@ -26,8 +26,8 @@ export class TasksService {
     return this.prisma.task.create({
       data: {
         ...data,
-        projectId
-      }
+        projectId,
+      },
     })
   }
 
@@ -37,7 +37,7 @@ export class TasksService {
         id: taskId,
         projectId: projectId,
       },
-      data
+      data,
     })
   }
 
@@ -46,7 +46,7 @@ export class TasksService {
       where: {
         id: taskId,
         projectId: projectId,
-      }
+      },
     })
   }
 }
