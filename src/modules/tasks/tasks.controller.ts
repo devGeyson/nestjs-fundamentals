@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common'
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common'
 import { TasksService } from './tasks.service.js'
+import { TaskDTO } from './tasks.dto.js'
 
 @Controller({
   version: '1',
@@ -16,7 +17,7 @@ export class TasksController {
   @Post()
   create(
   @Param('projectId', ParseUUIDPipe) projectId: string,
-  @Body() data: any) {
+  @Body() data: TaskDTO) {
     return this.tasksService.create(projectId, data)
   }
 
@@ -32,12 +33,13 @@ export class TasksController {
   update(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('taskId', ParseUUIDPipe) taskId: string,
-    @Body() data: any,
+    @Body() data: TaskDTO,
   ) {
     return this.tasksService.update(projectId, taskId, data)
   }
 
   @Delete(':taskId')
+  @HttpCode(HttpStatus.NO_CONTENT)
   remove(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('taskId', ParseUUIDPipe) taskId: string,
