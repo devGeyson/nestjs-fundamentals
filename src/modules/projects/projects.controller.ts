@@ -10,8 +10,11 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  UseInterceptors,
 } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
+import { ValidadeResourcesIds } from '../common/decorators/validade-resources-ids.decorator.js'
+import { ValidadeResourcesIdsInterceptor } from '../common/interceptors/validade-resources-ids.interceptor.js'
 import { ProjectsService } from './projects.service.js'
 import { ProjectListItemDTO, ProjectRequestDTO } from './projetcs.dto.js'
 
@@ -19,6 +22,7 @@ import { ProjectListItemDTO, ProjectRequestDTO } from './projetcs.dto.js'
   version: '1',
   path: 'projects',
 })
+@UseInterceptors(ValidadeResourcesIdsInterceptor)
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
@@ -30,18 +34,13 @@ export class ProjectsController {
     return this.projectsService.findAll()
   }
 
-  @Get(':id')
+  @Get(':projectId')
   @ApiResponse({
     type: ProjectListItemDTO,
   })
-  async findOne(@Param('id', ParseUUIDPipe) id: string) {
-    const project = await this.projectsService.findById(id)
-
-    if (!project) {
-      throw new HttpException('Project not found', HttpStatus.NOT_FOUND)
-    }
-
-    return project
+  @ValidadeResourcesIds()
+  async findOne(@Param('projectId', ParseUUIDPipe) id: string) {
+    return this.projectsService.findById(id)
   }
 
   @Post()
@@ -52,22 +51,18 @@ export class ProjectsController {
     return this.projectsService.create(data)
   }
 
-  @Put(':id')
+  @Put(':projectId')
   @ApiResponse({
     type: ProjectListItemDTO,
   })
-  async update(@Param('id', ParseUUIDPipe) id: string, @Body() data: ProjectRequestDTO) {
-    const project = await this.projectsService.findById(id)
-
-    if (!project) {
-      throw new HttpException('Project not found', HttpStatus.NOT_FOUND)
-    }
-
+  @ValidadeResourcesIds()
+  async update(@Param('projectId', ParseUUIDPipe) id: string, @Body() data: ProjectRequestDTO) {
     return this.projectsService.update(id, data)
   }
 
-  @Delete(':id')
+  @Delete(':projectId')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ValidadeResourcesIds()
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     const project = await this.projectsService.findById(id)
 
